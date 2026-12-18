@@ -7,7 +7,8 @@
   "websiteUrl": "https://ion7.com/docs/agent-integrations",
   "repository": {
     "url": "https://github.com/PeacekeeperMCP/ion7-mcp",
-    "source": "github"
+    "source": "github",
+    "id": "1502036763"
   },
   "icons": [
     {

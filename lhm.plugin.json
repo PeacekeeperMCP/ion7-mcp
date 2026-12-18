@@ -1,0 +1,108 @@
+{
+  "identifier": "ion7",
+  "name": "ion7",
+  "version": "1.0.0",
+  "description": "Official remote MCP server for ion7. Build, preview, and deploy full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps through your AI assistant. Inspect runtimes and projects, create apps, steer builds, approve plans, ask read-only codebase questions, check live previews, and publish live URLs.",
+  "author": "PeacekeeperMCP",
+  "authorUrl": "https://github.com/PeacekeeperMCP",
+  "homepage": "https://ion7.com",
+  "icon": "https://raw.githubusercontent.com/PeacekeeperMCP/ion7-mcp/main/assets/icon.png",
+  "category": "developer",
+  "tags": [
+    "ion7",
+    "pascal",
+    "php",
+    "remote-mcp"
+  ],
+  "cloudEndpoint": "https://ion7.com/mcp",
+  "tools": [
+    {
+      "name": "list_runtimes",
+      "description": "List supported build stacks (such as fpc-httproute-htmx and php-htmx).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_my_projects",
+      "description": "List projects in your authenticated ion7 workspace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_my_project_summary",
+      "description": "Read summary metadata, status, and links for a project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_build_progress",
+      "description": "Inspect current build status and logs for a project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_preview",
+      "description": "Retrieve the live preview URL for a project build.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "ask_project",
+      "description": "Ask read-only questions about an existing project's codebase.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "create_project",
+      "description": "Create or initialize a new Object Pascal or PHP web app project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "send_message",
+      "description": "Steer an active app build with new instructions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "answer_question",
+      "description": "Respond to a pending build or clarification prompt.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "approve_plan",
+      "description": "Approve a proposed app build plan to start generation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "publish_project",
+      "description": "Publish the built web app to a live public URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

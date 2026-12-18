@@ -1,0 +1,15 @@
+{
+  "name": "ion7",
+  "version": "1.0.0",
+  "description": "Create, build, preview, and publish web apps using Object Pascal or PHP with AI assistants.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "ion7": {
+      "type": "http",
+      "url": "https://ion7.com/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}

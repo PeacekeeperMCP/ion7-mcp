@@ -1,0 +1,31 @@
+{
+  "name": "ion7",
+  "displayName": "ion7",
+  "version": "1.0.0",
+  "description": "Official remote MCP server for ion7. Build, preview, and deploy full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps through your AI assistant. Inspect runtimes and projects, create apps, steer builds, approve plans, ask read-only codebase questions, check live previews, and publish live URLs.",
+  "author": {
+    "name": "Peacekeeper Enterprises, LLC",
+    "email": "mcp@peacekeeper.com",
+    "url": "https://www.peacekeeper.com/"
+  },
+  "homepage": "https://ion7.com/docs/agent-integrations",
+  "repository": "https://github.com/PeacekeeperMCP/ion7-mcp",
+  "license": "MIT",
+  "keywords": [
+    "ion7",
+    "object-pascal",
+    "free-pascal",
+    "php-htmx"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://ion7.com/docs/agent-integrations",
+  "supportUrl": "https://www.peacekeeper.com/",
+  "privacyPolicyUrl": "https://ion7.com/privacy",
+  "termsOfServiceUrl": "https://ion7.com/terms",
+  "network": {
+    "hosts": [
+      "ion7.com"
+    ]
+  },
+  "skills": "./skills/"
+}

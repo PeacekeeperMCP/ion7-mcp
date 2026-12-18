@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ion7-marketplace",
+  "description": "Official ion7 Claude Code plugin.",
+  "owner": {
+    "name": "Peacekeeper Enterprises, LLC",
+    "email": "mcp@peacekeeper.com",
+    "url": "https://www.peacekeeper.com/"
+  },
+  "plugins": [
+    {
+      "name": "ion7",
+      "source": "./",
+      "description": "Create, build, preview, and publish web apps using Object Pascal or PHP with AI assistants.",
+      "category": "development",
+      "tags": [
+        "ion7",
+        "pascal",
+        "php",
+        "remote-mcp"
+      ]
+    }
+  ]
+}

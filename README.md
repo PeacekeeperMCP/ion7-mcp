@@ -8,16 +8,61 @@
 
 Official remote MCP server for ion7. Build, preview, and deploy full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps through your AI assistant. Inspect runtimes and projects, create apps, steer builds, approve plans, ask read-only codebase questions, check live previews, and publish live URLs.
 
-> **Declarative Wrapper Repository:** This public repository contains the official client manifests, plugin definitions, skills, icon assets, and documentation for the hosted **ion7** remote MCP service (`io.github.PeacekeeperMCP/ion7`) operated by **Peacekeeper Enterprises, LLC** ([peacekeeper.com](https://www.peacekeeper.com/) / GitHub org [`fmxexpress`](https://github.com/fmxexpress)). No API keys, OAuth secrets, or credentials are stored in this repository.
+> **Declarative Wrapper Repository:** This public repository contains the official client manifests, plugin definitions, skills, icon assets, and documentation for the hosted **ion7** remote MCP service (`io.github.PeacekeeperMCP/ion7`) operated by **Peacekeeper Enterprises, LLC** ([peacekeeper.com](https://www.peacekeeper.com/) / GitHub [`fmxexpress`](https://github.com/fmxexpress)). No API keys, OAuth secrets, or credentials are stored in this repository.
 
 - **Remote MCP Endpoint:** `https://ion7.com/mcp` (Streamable HTTP + OAuth 2.1)
 - **Website:** https://ion7.com
 - **Connection & Setup Docs:** https://ion7.com/docs/agent-integrations
 - **Official MCP Registry ID:** `io.github.PeacekeeperMCP/ion7`
+- **Account & Pricing:** Listing runtimes and inspecting projects is available on an ion7 account (free tier has limited access; paid plans start at $20/mo with monthly agent credits).
 
 ---
 
 ## Installation
+
+### VS Code (`.vscode/mcp.json`)
+```json
+{
+  "servers": {
+    "ion7": {
+      "type": "http",
+      "url": "https://ion7.com/mcp"
+    }
+  }
+}
+```
+
+### Cursor / GitHub Copilot CLI / Generic MCP Client (`.mcp.json` / `~/.copilot/mcp-config.json`)
+```json
+{
+  "mcpServers": {
+    "ion7": {
+      "type": "http",
+      "url": "https://ion7.com/mcp"
+    }
+  }
+}
+```
+
+### Google Antigravity (`agy` CLI / IDE)
+Add as a remote Streamable HTTP MCP server:
+```bash
+agy mcp add --type http ion7 https://ion7.com/mcp
+```
+Then run `/mcp` inside `agy` and select **Authenticate** to complete OAuth 2.1, or install this repository directly as a plugin:
+```bash
+agy plugin install https://github.com/PeacekeeperMCP/ion7-mcp
+```
+Global/workspace config (`~/.gemini/config/mcp_config.json` or `.agents/mcp_config.json`, also shipped in [`mcp_config.json`](./mcp_config.json)):
+```json
+{
+  "mcpServers": {
+    "ion7": {
+      "serverUrl": "https://ion7.com/mcp"
+    }
+  }
+}
+```
 
 ### Claude Code
 ```bash
@@ -40,20 +85,31 @@ Or install the plugin directly from [`awesome-codex-plugins`](https://github.com
 gemini extensions install https://github.com/PeacekeeperMCP/ion7-mcp
 ```
 
+### Kimi Code CLI (`kimi`)
+```bash
+kimi mcp add --transport http --auth oauth ion7 https://ion7.com/mcp
+kimi mcp auth ion7
+```
+Or install directly as a Kimi plugin inside the TUI (configured via [`.kimi-plugin/plugin.json`](./.kimi-plugin/plugin.json)):
+```text
+/plugins install https://github.com/PeacekeeperMCP/ion7-mcp
+/reload
+```
+
+### DeepSeek Harness (`dsh`)
+This repository includes [`.dsh/mcp.json`](./.dsh/mcp.json) in workspace MCP format, or you can configure the remote Streamable HTTP endpoint in **Settings -> MCP** (`Authenticate` for OAuth 2.1 DCR + PKCE) or in `cordis.patch.yml`:
+```yaml
+- insert:
+    - id: mcp-ion7
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: ion7
+        transport: streamable-http
+        url: https://ion7.com/mcp
+```
+
 ### Kiro IDE / CLI
 Import this repository URL directly in Kiro (**Powers -> Add Custom Power -> Import from GitHub**) or install via the Kiro Powers Registry once listed.
-
-### Cursor / VS Code / Generic MCP Client (`mcp.json` / `.mcp.json`)
-```json
-{
-  "mcpServers": {
-    "ion7": {
-      "type": "http",
-      "url": "https://ion7.com/mcp"
-    }
-  }
-}
-```
 
 ### Windsurf / Devin Desktop (`mcp_config.json`)
 ```json

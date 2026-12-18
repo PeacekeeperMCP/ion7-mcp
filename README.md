@@ -1,6 +1,8 @@
 # ion7 MCP
 
-![ion7 Logo](./assets/icon.svg)
+<div align="center">
+<img src="./assets/icon.svg"> 
+</div>
 
 [![HOL Guard Scanner](https://img.shields.io/badge/HOL%20Guard-configured-00a67e)](https://github.com/hashgraph-online/hol-guard)
 [![MCP Transport](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue)](https://ion7.com/mcp)

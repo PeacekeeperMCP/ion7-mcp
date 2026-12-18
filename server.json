@@ -3,7 +3,7 @@
   "name": "io.github.PeacekeeperMCP/ion7",
   "title": "ion7",
   "description": "Create, build, preview, and publish web apps using Object Pascal or PHP with AI assistants.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://ion7.com/docs/agent-integrations",
   "repository": {
     "url": "https://github.com/PeacekeeperMCP/ion7-mcp",

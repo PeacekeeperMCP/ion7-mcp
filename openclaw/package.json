@@ -1,0 +1,55 @@
+{
+  "name": "@peacekeepermcp/ion7",
+  "version": "1.0.1",
+  "description": "Official remote MCP server plugin for ion7. Inspect runtimes and projects, steer builds, approve plans, check live previews, and deploy Object Pascal and PHP HTMX web apps.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Peacekeeper Enterprises, LLC",
+    "email": "mcp@peacekeeper.com",
+    "url": "https://www.peacekeeper.com/"
+  },
+  "homepage": "https://ion7.com/docs/agent-integrations",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PeacekeeperMCP/ion7-mcp.git",
+    "directory": "openclaw"
+  },
+  "bugs": {
+    "url": "https://github.com/PeacekeeperMCP/ion7-mcp/issues"
+  },
+  "keywords": [
+    "ion7",
+    "mcp",
+    "oauth",
+    "object-pascal",
+    "free-pascal",
+    "php-htmx"
+  ],
+  "files": [
+    "index.js",
+    "openclaw.plugin.json",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "hostTargets": [
+      "openclaw"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.1",
+      "minGatewayVersion": "2026.12.1"
+    },
+    "build": {
+      "openclawVersion": "2026.12.1"
+    },
+    "install": {
+      "clawhubSpec": "@peacekeepermcp/ion7",
+      "minHostVersion": ">=2026.12.1"
+    }
+  }
+}

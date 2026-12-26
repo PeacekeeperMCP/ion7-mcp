@@ -1,0 +1,32 @@
+{
+  "id": "ion7",
+  "name": "ion7",
+  "description": "Build, preview, and publish full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps through ion7's hosted OAuth MCP server.",
+  "version": "1.0.1",
+  "categories": [
+    "developer-tools"
+  ],
+  "homepage": "https://ion7.com",
+  "privacyPolicyUrl": "https://ion7.com/privacy",
+  "termsOfServiceUrl": "https://ion7.com/terms",
+  "recommendedPrompts": [
+    "List available ion7 build runtimes and my existing web app projects.",
+    "Show build progress and preview links for my latest ion7 project."
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "mcpServers": {
+    "ion7": {
+      "transport": "streamable-http",
+      "url": "https://ion7.com/mcp",
+      "auth": "oauth",
+      "description": "Connect your ion7 account via OAuth 2.1."
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,0 +1,9 @@
+- insert:
+    - id: mcp-server-ion7
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: ion7
+        transport: streamable-http
+        url: https://ion7.com/mcp
+        oauth:
+          credentialKey: mcp-client/ion7

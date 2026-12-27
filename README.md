@@ -1,5 +1,7 @@
 # ion7 MCP
 
+<meta name="mcpmails-verify" content="ion7">
+
 <div align="center">
 <img src="./assets/icon.svg"> 
 </div>

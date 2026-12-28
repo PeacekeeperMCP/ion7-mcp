@@ -125,7 +125,7 @@ Install from the Hermes plugin catalog (requires Hermes `>=1.0.0`), then sign in
 hermes plugins install ion7
 hermes mcp login ion7
 ```
-This repository declares `extensions["com.nousresearch.hermes"].servers.ion7.trust = "untrusted"` in [`plugin.json`](./plugin.json) so mutating calls prompt for approval and are refused in unattended runs. Read-only tools emit `readOnlyHint: true`.
+This repository declares `extensions["com.nousresearch.hermes"].servers.ion7.trust = "untrusted"` in [`plugin.json`](./plugin.json) so all calls, including reads, require approval by default and unattended calls without a grant are refused. Read-only tools emit `readOnlyHint: true`.
 
 ### Kiro IDE / CLI
 Import this repository URL directly in Kiro (**Powers -> Add Custom Power -> Import from GitHub**) or install via the Kiro Powers Registry once listed.

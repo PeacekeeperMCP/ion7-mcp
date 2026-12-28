@@ -13,7 +13,7 @@ Uses native Streamable HTTP (`https://ion7.com/mcp`) with OAuth 2.1 (RFC 9728 + 
 - `get_my_project_summary` (Read-only): Read summary metadata, status, and links for a project.
 - `get_build_progress` (Read-only): Inspect current build status and logs for a project.
 - `get_preview` (Read-only): Retrieve the live preview URL for a project build.
-- `ask_project` (Read-only): Ask read-only questions about an existing project's codebase.
+- `ask_project` (Read-only, confirm — credits after free allowance): Ask read-only questions about an existing project's codebase (never modifies files; free daily allowance, then a small credit charge per answer).
 - `create_project` (Write): Create or initialize a new Object Pascal or PHP web app project.
 - `send_message` (Write): Steer an active app build with new instructions.
 - `answer_question` (Write): Respond to a pending build or clarification prompt.

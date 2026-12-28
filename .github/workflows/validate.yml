@@ -1,0 +1,32 @@
+# Validates JSON/SVG syntax, manifest invariants, paths, version parity, duplicate file parity,
+# OpenClaw ESM entrypoint contract, and tool parity across docs and manifests.
+name: Validate Manifests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Check JS syntax and ESM contract
+        run: |
+          node --check openclaw/index.js
+          node --input-type=module -e "import fs from 'node:fs'; import m from './openclaw/index.js'; const expected = JSON.parse(fs.readFileSync('openclaw/openclaw.plugin.json','utf8')).id; if (m.id !== expected || typeof m.register !== 'function') process.exit(1);"
+      - name: Validate JSON, SVG, paths, versions, duplicates, invariants, and tool parity
+        run: python3 scripts/validate.py

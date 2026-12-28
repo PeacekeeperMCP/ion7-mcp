@@ -2,16 +2,19 @@
   "id": "ion7",
   "name": "ion7",
   "description": "Build, preview, and publish full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps through ion7's hosted OAuth MCP server.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "categories": [
     "developer-tools"
   ],
-  "homepage": "https://ion7.com",
+  "homepage": "https://ion7.com/docs/agent-integrations",
   "privacyPolicyUrl": "https://ion7.com/privacy",
   "termsOfServiceUrl": "https://ion7.com/terms",
   "recommendedPrompts": [
-    "List available ion7 build runtimes and my existing web app projects.",
-    "Show build progress and preview links for my latest ion7 project."
+    "List available build runtimes and my existing web app projects.",
+    "Show build progress and preview links for my latest project."
+  ],
+  "skills": [
+    "./skills"
   ],
   "activation": {
     "onStartup": false

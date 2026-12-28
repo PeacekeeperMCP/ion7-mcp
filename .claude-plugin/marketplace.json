@@ -1,5 +1,5 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "ion7-marketplace",
   "description": "Official ion7 Claude Code plugin.",
   "owner": {
@@ -15,8 +15,9 @@
       "category": "development",
       "tags": [
         "ion7",
-        "pascal",
-        "php",
+        "object-pascal",
+        "free-pascal",
+        "php-htmx",
         "remote-mcp"
       ]
     }

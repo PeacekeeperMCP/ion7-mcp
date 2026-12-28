@@ -1,4 +1,5 @@
-# Creates a GitHub Release automatically when a semantic version tag (v*) is pushed.
+# Creates a GitHub Release automatically when a valid semantic version tag (vX.Y.Z) is pushed
+# and all versioned manifests match the tag.
 name: Release
 
 on:
@@ -7,6 +8,10 @@ on:
       - "v*"
 
 permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -19,8 +24,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Verify semver tag matches manifest versions and repo invariants
+        run: |
+          set -euo pipefail
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag $GITHUB_REF_NAME is not valid semver" >&2
+            exit 1
+          fi
+          node --check openclaw/index.js
+          node --input-type=module -e "import fs from 'node:fs'; import m from './openclaw/index.js'; const expected = JSON.parse(fs.readFileSync('openclaw/openclaw.plugin.json','utf8')).id; if (m.id !== expected || typeof m.register !== 'function') process.exit(1);"
+          EXPECTED_VERSION="${GITHUB_REF_NAME#v}" python3 scripts/validate.py
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; skipping."
+            exit 0
+          fi
+          ARGS=(--repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$GITHUB_REF_NAME")
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            ARGS+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${ARGS[@]}"

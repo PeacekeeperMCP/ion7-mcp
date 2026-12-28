@@ -1,8 +1,10 @@
 {
   "name": "@peacekeepermcp/ion7",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official remote MCP server plugin for ion7. Inspect runtimes and projects, steer builds, approve plans, check live previews, and deploy Object Pascal and PHP HTMX web apps.",
   "type": "module",
+  "main": "./index.js",
+  "exports": "./index.js",
   "license": "MIT",
   "author": {
     "name": "Peacekeeper Enterprises, LLC",
@@ -29,6 +31,7 @@
   "files": [
     "index.js",
     "openclaw.plugin.json",
+    "skills",
     "assets",
     "README.md",
     "LICENSE"

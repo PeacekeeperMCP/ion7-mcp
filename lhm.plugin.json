@@ -1,107 +1,344 @@
 {
   "identifier": "ion7",
   "name": "ion7",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official remote MCP server for ion7. Build, preview, and deploy full-stack Object Pascal (Free Pascal + HTMX) and PHP web apps through your AI assistant. Inspect runtimes and projects, create apps, steer builds, approve plans, ask read-only codebase questions, check live previews, and publish live URLs.",
-  "author": "PeacekeeperMCP",
-  "authorUrl": "https://github.com/PeacekeeperMCP",
-  "homepage": "https://ion7.com",
+  "author": "Peacekeeper Enterprises, LLC",
+  "authorUrl": "https://www.peacekeeper.com/",
+  "homepage": "https://ion7.com/docs/agent-integrations",
   "icon": "https://raw.githubusercontent.com/PeacekeeperMCP/ion7-mcp/main/assets/icon.png",
   "category": "developer",
   "tags": [
     "ion7",
-    "pascal",
-    "php",
+    "object-pascal",
+    "free-pascal",
+    "php-htmx",
     "remote-mcp"
   ],
   "cloudEndpoint": "https://ion7.com/mcp",
   "tools": [
     {
       "name": "list_runtimes",
-      "description": "List supported build stacks (such as fpc-httproute-htmx and php-htmx).",
+      "description": "List the app types (runtimes) a new ion7 project can be built with (such as fpc-httproute-htmx and php-htmx).",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "additionalProperties": false
       }
     },
     {
       "name": "list_my_projects",
-      "description": "List projects in your authenticated ion7 workspace.",
+      "description": "List your ion7 projects with their status and published address; returns up to 50 projects per page.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "offset": {
+            "default": 0,
+            "description": "Number of projects to skip for pagination.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false
       }
     },
     {
       "name": "get_my_project_summary",
-      "description": "Read summary metadata, status, and links for a project.",
+      "description": "Read the status and latest build phase of one project you own, without starting or changing a build.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID returned by list_my_projects."
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "get_build_progress",
-      "description": "Inspect current build status and logs for a project.",
+      "description": "Read a project's current turn status, recent steps, any open agent question, and any plan waiting for approval.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "get_preview",
-      "description": "Retrieve the live preview URL for a project build.",
+      "description": "Get a project's live preview link, build status, whether it can be published, and its published URL if any.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_turn_report",
+      "description": "Explain a build turn step by step (tokens, context breakdown, and tools called).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          },
+          "run_id": {
+            "description": "A run from the recent-turns list; omit for the latest.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "ask_project",
-      "description": "Ask read-only questions about an existing project's codebase.",
+      "description": "Ask a read-only question about one of your projects (never modifies files; free daily allowance, then a small credit charge per answer).",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID from list_my_projects or create_project."
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "description": "What you want to know about the app."
+          }
+        },
+        "required": [
+          "project_id",
+          "question"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "create_project",
-      "description": "Create or initialize a new Object Pascal or PHP web app project.",
+      "description": "Create a new ion7 project from a prompt and start its first turn (a plan to approve, or a direct build). Uses agent credits.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "What to build, in plain language."
+          },
+          "mode": {
+            "default": "plan",
+            "description": "plan: write a plan to approve first; build: start building right away.",
+            "type": "string",
+            "enum": [
+              "plan",
+              "build"
+            ]
+          },
+          "runtime_id": {
+            "description": "App type ID from list_runtimes; omit for the default.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "duplicate_project",
+      "description": "Copy one of your projects into a new project with the same files and app type and an empty database when the original has one (no credits used).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID to copy, from list_my_projects."
+          },
+          "name": {
+            "description": "Name for the copy; defaults to \"<name> (copy)\".",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "send_message",
-      "description": "Steer an active app build with new instructions.",
+      "description": "Send a change request to one of your projects. Starts a build or plan turn, or waits in line if one is running. Uses agent credits.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID from list_my_projects or create_project."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "What to change or build."
+          },
+          "mode": {
+            "default": "build",
+            "description": "build: change the app; plan: write a plan to approve first; improve: make something measurably better (measured before and after, one change at a time).",
+            "type": "string",
+            "enum": [
+              "plan",
+              "build",
+              "improve"
+            ]
+          }
+        },
+        "required": [
+          "project_id",
+          "content"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "answer_question",
-      "description": "Respond to a pending build or clarification prompt.",
+      "description": "Answer the agent's open question (from get_build_progress) so the turn continues. A keep-going answer may start a charged build turn.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          },
+          "question_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "question_id from get_build_progress."
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "The chosen option text or a free-text answer."
+          }
+        },
+        "required": [
+          "project_id",
+          "question_id",
+          "answer"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "approve_plan",
-      "description": "Approve a proposed app build plan to start generation.",
+      "description": "Approve the plan waiting on a project (plan_id from get_build_progress) and start building it. Uses agent credits.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          },
+          "plan_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "pending_plan.plan_id from get_build_progress."
+          }
+        },
+        "required": [
+          "project_id",
+          "plan_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stop_build",
+      "description": "Stop the turn running on one of your projects. Changes made so far are kept; credits already used are not refunded.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "publish_project",
-      "description": "Publish the built web app to a live public URL.",
+      "description": "Publish one of your projects live (or update it) and return its public URL. Refused while a build runs or if the last build isn't serving.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Project ID."
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": false
       }
     }
   ]

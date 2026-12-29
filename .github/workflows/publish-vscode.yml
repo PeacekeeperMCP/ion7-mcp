@@ -1,5 +1,7 @@
 # Packages, verifies, and publishes the vscode/ extension (Desktop + Web) to the
 # Visual Studio Marketplace via GitHub Actions Trusted Publishing (OIDC).
+# Automatically picks up @vscode/vsce 4.1.2+ (and runs `vsce verify` when present)
+# as soon as a stable 4.x release >= 4.1.1 is published to npm `latest`.
 name: Publish VS Code Extension
 
 on:
@@ -45,12 +47,33 @@ jobs:
               exit 1
             fi
           fi
+      - name: Install latest stable @vscode/vsce (4.x >= 4.1.1)
+        run: |
+          set -euo pipefail
+          VER="$(npm view @vscode/vsce@latest version)"
+          echo "Resolved @vscode/vsce@latest -> $VER"
+          node -e '
+            const v = process.argv[1];
+            if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(v)) process.exit(1);
+            const [major, minor, patch] = v.split(".").map(Number);
+            if (major !== 4 || minor < 1 || (minor === 1 && patch < 1)) process.exit(1);
+          ' "$VER" || {
+            echo "Refusing unexpected @vscode/vsce version: $VER (expected stable 4.x >= 4.1.1)" >&2
+            exit 1
+          }
+          npm install --no-save --prefix "$RUNNER_TEMP/vsce" "@vscode/vsce@${VER}"
+          echo "VSCE_VERSION=$VER" >> "$GITHUB_ENV"
+          echo "VSCE_BIN=$RUNNER_TEMP/vsce/node_modules/.bin/vsce" >> "$GITHUB_ENV"
       - name: Package and verify VSIX
         run: |
           set -euo pipefail
-          npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out extension.vsix
-          # Note: @vscode/vsce@4.1.1 (latest on npm) does not yet include the `vsce verify` CLI
-          # subcommand (merged on main in PR #1397 after 4.1.2-15), so verify the archive offline here.
+          "$VSCE_BIN" --version
+          "$VSCE_BIN" package --no-dependencies --out extension.vsix
+          if "$VSCE_BIN" help verify >/dev/null 2>&1; then
+            "$VSCE_BIN" verify extension.vsix
+          else
+            echo "@vscode/vsce@${VSCE_VERSION} does not include 'vsce verify' yet; running offline Python verifier."
+          fi
           python3 - <<'VERIFY_PY'
           import json, sys, xml.etree.ElementTree as ET, zipfile
           with zipfile.ZipFile("extension.vsix", "r") as z:
@@ -99,4 +122,6 @@ jobs:
               print(f"VERIFIED extension.vsix: {pkg['publisher']}.{pkg['name']}@{pkg['version']} ({len(names)} files, ExtensionKind={ext_kind})")
           VERIFY_PY
       - name: Publish to Visual Studio Marketplace (OIDC)
-        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath extension.vsix
+        run: |
+          set -euo pipefail
+          "$VSCE_BIN" publish --oidc --packagePath extension.vsix

@@ -1,0 +1,60 @@
+{
+  "name": "ion7-mcp",
+  "displayName": "ion7 MCP",
+  "description": "Connects VS Code to ion7 Object Pascal/PHP web app builder via MCP (Streamable HTTP + OAuth 2.1). Requires Copilot Chat or compatible chat agent. Free tier limited; builds use credits.",
+  "version": "1.0.2",
+  "publisher": "peacekeeper",
+  "pricing": "Free",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#07111f",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "remote-mcp",
+    "oauth",
+    "copilot",
+    "chat",
+    "agent",
+    "language-model-tools",
+    "ion7",
+    "object-pascal",
+    "free-pascal",
+    "php",
+    "htmx"
+  ],
+  "main": "./extension.js",
+  "browser": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "ion7",
+        "label": "ion7"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PeacekeeperMCP/ion7-mcp.git"
+  },
+  "homepage": "https://ion7.com/docs/agent-integrations",
+  "bugs": {
+    "url": "https://github.com/PeacekeeperMCP/ion7-mcp/issues",
+    "email": "mcp@peacekeeper.com"
+  },
+  "qna": "marketplace",
+  "scripts": {
+    "check": "node --check extension.js"
+  }
+}

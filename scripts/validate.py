@@ -27,6 +27,7 @@ VERSIONED_MANIFESTS = [
     "package.json",
     "plugin.json",
     "server.json",
+    "vscode/package.json",
 ]
 
 LOGO_RE = re.compile(r"^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\.(svg|png|jpg|jpeg|webp)$")
@@ -53,7 +54,7 @@ def sha256(path: pathlib.Path) -> str:
 def check_json_files(errors: list[str]) -> dict[str, dict[str, object]]:
     parsed: dict[str, dict[str, object]] = {}
     for path in sorted(ROOT.rglob("*.json")):
-        if ".git" in path.parts:
+        if ".git" in path.parts or "node_modules" in path.parts:
             continue
         rel = path.relative_to(ROOT).as_posix()
         try:
@@ -213,8 +214,13 @@ def check_manifest_paths(parsed: dict[str, dict[str, object]], errors: list[str]
                 errors.append(f"Missing path {ref!r} referenced by {owner}")
 
     for rel, data in parsed.items():
-        base = ROOT / "openclaw" if rel.startswith("openclaw/") else ROOT
-        for key in ("icon", "logo", "skills", "mcpServers", "main", "exports"):
+        if rel.startswith("openclaw/"):
+            base = ROOT / "openclaw"
+        elif rel.startswith("vscode/"):
+            base = ROOT / "vscode"
+        else:
+            base = ROOT
+        for key in ("icon", "logo", "skills", "mcpServers", "main", "exports", "browser"):
             val = data.get(key)
             if isinstance(val, str):
                 verify_rel(rel, val, base)
@@ -243,7 +249,7 @@ def check_manifest_paths(parsed: dict[str, dict[str, object]], errors: list[str]
 
 def check_svg(errors: list[str]) -> None:
     for path in sorted(ROOT.rglob("*.svg")):
-        if ".git" in path.parts:
+        if ".git" in path.parts or "node_modules" in path.parts:
             continue
         rel = path.relative_to(ROOT).as_posix()
         try:
@@ -255,7 +261,9 @@ def check_svg(errors: list[str]) -> None:
 def check_duplicates(slug: str, errors: list[str]) -> None:
     pairs = [
         ("LICENSE", "openclaw/LICENSE"),
+        ("LICENSE", "vscode/LICENSE"),
         ("assets/icon.png", "openclaw/assets/icon.png"),
+        ("assets/icon.png", "vscode/assets/icon.png"),
         (f"skills/{slug}/SKILL.md", f"openclaw/skills/{slug}/SKILL.md"),
     ]
     for left, right in pairs:
@@ -300,6 +308,7 @@ def check_tools(parsed: dict[str, dict[str, object]], slug: str, expected_tools:
         "openclaw/README.md",
         "dev.kiro/INSTRUCTIONS.md",
         "GEMINI.md",
+        "vscode/README.md",
     ):
         path = ROOT / rel
         if not path.exists():
@@ -309,6 +318,51 @@ def check_tools(parsed: dict[str, dict[str, object]], slug: str, expected_tools:
         missing = sorted(t for t in expected_tools if f"`{t}`" not in text)
         if missing:
             errors.append(f"{rel} missing tools: {missing}")
+
+
+def check_vscode_extension(parsed: dict[str, dict[str, object]], errors: list[str]) -> None:
+    vpkg = parsed.get("vscode/package.json")
+    sj = parsed.get("server.json")
+    ext_js_path = ROOT / "vscode" / "extension.js"
+    if not vpkg or not sj:
+        return
+    if vpkg.get("publisher") != "peacekeeper":
+        errors.append(f"vscode/package.json publisher must be 'peacekeeper', got {vpkg.get('publisher')!r}")
+    desc = vpkg.get("description", "")
+    if not isinstance(desc, str) or len(desc) > 200:
+        errors.append(f"vscode/package.json description must be <= 200 chars, got {len(desc) if isinstance(desc, str) else 'non-str'}")
+    keywords = vpkg.get("keywords", [])
+    if not isinstance(keywords, list) or len(keywords) > 30:
+        errors.append(f"vscode/package.json keywords must be <= 30 items, got {len(keywords) if isinstance(keywords, list) else 'non-list'}")
+    icon = vpkg.get("icon", "")
+    if not isinstance(icon, str) or not icon.lower().endswith(".png"):
+        errors.append(f"vscode/package.json icon must be a PNG path, got {icon!r}")
+    if not ext_js_path.exists():
+        errors.append("Missing vscode/extension.js")
+        return
+    providers = vpkg.get("contributes", {}).get("mcpServerDefinitionProviders", []) if isinstance(vpkg.get("contributes"), dict) else []
+    remotes = sj.get("remotes", [])
+    if not (isinstance(providers, list) and len(providers) == 1 and isinstance(providers[0], dict)):
+        errors.append("vscode/package.json contributes.mcpServerDefinitionProviders must have exactly 1 entry")
+        return
+    if not (isinstance(remotes, list) and remotes and isinstance(remotes[0], dict)):
+        errors.append("server.json remotes[0] missing")
+        return
+    expected_consts = {
+        "PROVIDER_ID": providers[0].get("id"),
+        "SERVER_LABEL": providers[0].get("label"),
+        "SERVER_URL": remotes[0].get("url"),
+        "SERVER_VERSION": vpkg.get("version"),
+    }
+    ext_src = ext_js_path.read_text(encoding="utf-8")
+    for cname, expected_val in expected_consts.items():
+        m = re.search(rf'^const {cname} = ("[^"]*");$', ext_src, flags=re.MULTILINE)
+        if not m:
+            errors.append(f"vscode/extension.js missing string literal constant {cname}")
+            continue
+        actual_val = json.loads(m.group(1))
+        if actual_val != expected_val:
+            errors.append(f"vscode/extension.js {cname}={actual_val!r} != expected {expected_val!r}")
 
 
 def main() -> int:
@@ -321,6 +375,7 @@ def main() -> int:
     if slug:
         check_duplicates(slug, errors)
         check_tools(parsed, slug, expected_tools, errors)
+    check_vscode_extension(parsed, errors)
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)

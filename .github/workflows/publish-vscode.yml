@@ -1,0 +1,102 @@
+# Packages, verifies, and publishes the vscode/ extension (Desktop + Web) to the
+# Visual Studio Marketplace via GitHub Actions Trusted Publishing (OIDC).
+name: Publish VS Code Extension
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "vscode-v*"
+
+permissions: {}
+
+concurrency:
+  group: publish-vscode-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Package, Verify & Publish VSIX
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Validate syntax, manifests, and version parity
+        run: |
+          set -euo pipefail
+          node --check extension.js
+          python3 ../scripts/validate.py
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            EXPECTED="${GITHUB_REF_NAME#vscode-v}"
+            ACTUAL="$(node -p "require('./package.json').version")"
+            if [[ "$EXPECTED" != "$ACTUAL" ]]; then
+              echo "Tag version ($EXPECTED) does not match vscode/package.json ($ACTUAL)" >&2
+              exit 1
+            fi
+          fi
+      - name: Package and verify VSIX
+        run: |
+          set -euo pipefail
+          npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out extension.vsix
+          # Note: @vscode/vsce@4.1.1 (latest on npm) does not yet include the `vsce verify` CLI
+          # subcommand (merged on main in PR #1397 after 4.1.2-15), so verify the archive offline here.
+          python3 - <<'VERIFY_PY'
+          import json, sys, xml.etree.ElementTree as ET, zipfile
+          with zipfile.ZipFile("extension.vsix", "r") as z:
+              bad = z.testzip()
+              if bad is not None:
+                  sys.exit(f"Corrupt ZIP entry: {bad}")
+              names = z.namelist()
+              if len(names) != len(set(names)):
+                  sys.exit("Duplicate paths in VSIX archive")
+              name_set = set(names)
+              for req in ("[Content_Types].xml", "extension.vsixmanifest", "extension/package.json"):
+                  if req not in name_set:
+                      sys.exit(f"Missing required VSIX file: {req}")
+              ET.fromstring(z.read("[Content_Types].xml"))
+              vm = ET.fromstring(z.read("extension.vsixmanifest"))
+              ns = {"v": "http://schemas.microsoft.com/developer/vsx-schema/2011"}
+              ident = vm.find("./v:Metadata/v:Identity", ns)
+              pkg = json.loads(z.read("extension/package.json").decode("utf-8"))
+              if ident is None:
+                  sys.exit("Missing Identity in extension.vsixmanifest")
+              if ident.attrib.get("Id") != pkg["name"] or ident.attrib.get("Version") != pkg["version"] or ident.attrib.get("Publisher") != pkg["publisher"]:
+                  sys.exit(f"Manifest mismatch: vsix={ident.attrib} pkg={(pkg['publisher'], pkg['name'], pkg['version'])}")
+              tags_el = vm.find("./v:Metadata/v:Tags", ns)
+              tags = set((tags_el.text or "").split(",")) if tags_el is not None else set()
+              for req_tag in ("mcp", "language-model-tools", "__web_extension"):
+                  if req_tag not in tags:
+                      sys.exit(f"Missing required Marketplace tag {req_tag!r} in {sorted(tags)}")
+              props = {
+                  p.attrib.get("Id"): p.attrib.get("Value", "")
+                  for p in vm.findall("./v:Metadata/v:Properties/v:Property", ns)
+              }
+              ext_kind = props.get("Microsoft.VisualStudio.Code.ExtensionKind", "")
+              if "web" not in ext_kind.split(","):
+                  sys.exit(f"ExtensionKind missing 'web': {ext_kind!r}")
+              for entry_key in ("main", "browser"):
+                  rel = pkg[entry_key].lstrip("./")
+                  if f"extension/{rel}" not in name_set:
+                      sys.exit(f"Missing {entry_key} entry point: extension/{rel}")
+              for asset in vm.findall("./v:Assets/v:Asset", ns):
+                  ap = asset.attrib.get("Path", "")
+                  if ap not in name_set:
+                      sys.exit(f"Missing asset referenced by manifest: {ap}")
+              for icon in (vm.find("./v:Metadata/v:Icon", ns), vm.find("./v:Metadata/v:License", ns)):
+                  if icon is None or icon.text not in name_set:
+                      sys.exit(f"Missing Icon/License file: {None if icon is None else icon.text}")
+              print(f"VERIFIED extension.vsix: {pkg['publisher']}.{pkg['name']}@{pkg['version']} ({len(names)} files, ExtensionKind={ext_kind})")
+          VERIFY_PY
+      - name: Publish to Visual Studio Marketplace (OIDC)
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath extension.vsix
